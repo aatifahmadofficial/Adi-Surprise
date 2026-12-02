@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09070d">
+<title>A Little Something For You</title>
+<style>
+:root{--pink:#f5a9d0;--rose:#e879b2;--lav:#c9a7ff;--ink:#09070d;--cream:#fff5f8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--ink);color:#fff;font-family:Georgia,"Times New Roman",serif}
+body{overflow-x:hidden}
+button{font:inherit}
+.screen{min-height:100svh;display:none;position:relative;isolation:isolate;overflow:hidden;padding:28px 20px}
+.screen.active{display:flex;align-items:center;justify-content:center;animation:fadeIn .9s ease both}
+#loading{background:radial-gradient(ellipse at 50% 45%,#261329 0%,#100b16 42%,#07060a 100%)}
+#ready{background:radial-gradient(ellipse at 50% 45%,#251327 0%,#100a14 52%,#07060a 100%)}
+#letter{background:radial-gradient(ellipse at 50% 10%,#32182b 0%,#130d18 48%,#08070b 100%);padding:34px 18px}
+.wrap{width:min(100%,520px);text-align:center;position:relative;z-index:2}
+.eyebrow{font:600 11px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#d8afd0}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(34px,9vw,54px);font-weight:400;line-height:1.08;margin:18px 0 12px}
+h2{font-size:clamp(25px,6vw,36px);font-weight:400;line-height:1.2}
+.sub{font:14px/1.7 Arial,sans-serif;color:#c7b8c9;letter-spacing:.025em}
+.glow{color:#ffd5eb;text-shadow:0 0 24px #e879b277}
+.progress{height:4px;width:min(310px,78vw);background:#ffffff18;border-radius:20px;margin:30px auto 12px;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#b98aff,#f4a9d1);border-radius:20px;box-shadow:0 0 16px #eaa2d8;animation:load 3.1s cubic-bezier(.2,.7,.2,1) forwards}
+.loading-note{font:11px Arial,sans-serif;color:#a99aac;letter-spacing:.08em}
+button.cta{border:1px solid #e9b2d4;background:linear-gradient(135deg,#e58cbd,#a77ce3);color:#160c19;border-radius:999px;padding:15px 25px;min-height:50px;font:600 13px Arial,sans-serif;letter-spacing:.04em;box-shadow:0 8px 32px #d16ca544;cursor:pointer;transition:transform .25s,box-shadow .25s}
+button.cta:active{transform:scale(.97)}
+button.cta:hover{box-shadow:0 10px 38px #d16ca577;transform:translateY(-2px)}
+.envelope-stage{height:250px;display:grid;place-items:center;margin:20px 0 12px;perspective:900px}
+.envelope{position:relative;width:min(270px,76vw);height:172px;filter:drop-shadow(0 18px 28px #0009);animation:float 4s ease-in-out infinite}
+.env-back{position:absolute;inset:0;background:#d9a9bd;border-radius:8px}
+.env-front{position:absolute;inset:0;background:linear-gradient(145deg,#f4dce6,#c985a7);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:8px}
+.env-flap{position:absolute;inset:0;background:linear-gradient(145deg,#f8e6ed,#d69ab5);clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .9s cubic-bezier(.2,.8,.2,1);z-index:3}
+.seal{position:absolute;z-index:4;left:50%;top:53%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f9d0df,#b74d7c 72%);color:#fff;font-size:22px;box-shadow:0 3px 10px #7b315d66;transition:opacity .3s}
+.envelope.open .env-flap{transform:rotateX(180deg)}
+.envelope.open .seal{opacity:0}
+.letter-paper{position:absolute;z-index:2;left:7%;top:12%;width:86%;height:78%;background:#fff4f6;color:#6e3d58;border-radius:4px;display:flex;align-items:center;justify-content:center;font:italic 16px Georgia,serif;transition:transform 1s .2s;box-shadow:0 2px 8px #60334a44}
+.envelope.open .letter-paper{transform:translateY(-105px)}
+.hint{font:12px Arial,sans-serif;color:#bcaabb;margin-top:4px}
+.letter-card{width:min(100%,540px);margin:auto;background:linear-gradient(155deg,#fff8fa,#f9e8ef);color:#563348;border-radius:18px;padding:clamp(25px,6vw,42px) clamp(22px,6vw,38px);box-shadow:0 20px 80px #0008;position:relative;z-index:2;text-align:left;border:1px solid #f7cadd}
+.letter-card:before{content:"";position:absolute;inset:9px;border:1px solid #e9c5d5;border-radius:12px;pointer-events:none}
+.letter-card .eyebrow{color:#a66b89;text-align:center}
+.letter-card h2{text-align:center;color:#8d4e70;margin:12px 0 24px}
+.letter-card p{font-size:clamp(15px,3.8vw,17px);line-height:1.8;margin:0 0 16px;white-space:pre-line}
+.letter-card .sign{font-style:italic;text-align:right;color:#9b5b7c;margin-top:22px}
+.final-heart{text-align:center;font-size:28px;margin:15px 0 0;animation:heartbeat 1.6s infinite}
+.footer-note{text-align:center;font:10px Arial,sans-serif;letter-spacing:.1em;color:#b68ca4;margin-top:18px}
+.particle{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd8ec;box-shadow:0 0 12px 3px #f2a5d366;opacity:0;animation:rise linear infinite;z-index:1;pointer-events:none}
+.petal{position:absolute;top:-30px;width:10px;height:15px;border-radius:90% 0 90% 0;background:linear-gradient(145deg,#ffd5e8,#bd6b9b);opacity:.55;animation:fall linear infinite;z-index:1;pointer-events:none}
+@keyframes load{to{width:100%}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes rise{0%{transform:translateY(30px) scale(.5);opacity:0}15%{opacity:.8}85%{opacity:.65}100%{transform:translateY(-110vh) scale(1.2);opacity:0}}
+@keyframes fall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}10%{opacity:.55}100%{transform:translate3d(70px,110vh,0) rotate(540deg);opacity:0}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<section class="screen active" id="loading">
+  <div class="wrap">
+    <div class="eyebrow">A LITTLE SURPRISE FOR YOU</div>
+    <h1 class="glow">Just for you<span style="color:#f1a9ce">...</span></h1>
+    <p class="sub">Preparing something special, Adiba.</p>
+    <div class="progress"><div class="bar"></div></div>
+    <div class="loading-note" id="loadingText">A little moment of happiness is on its way</div>
+  </div>
+</section>
+<section class="screen" id="ready">
+  <div class="wrap">
+    <div class="eyebrow">01 · MADE WITH A LITTLE EXTRA CARE</div>
+    <div style="font-size:43px;color:#eab4d7;margin:24px 0 8px">✧</div>
+    <h1 class="glow">Loading Complete!</h1>
+    <p class="sub">Something small, but made especially for you.</p>
+    <div class="envelope-stage">
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
+        <div class="letter-paper">A little note for you ♡</div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal">♥</div>
+      </div>
+    </div>
+    <button class="cta" id="openLetter">Open your little surprise&nbsp; ♡</button>
+    <div class="hint">Go on… there's a little note inside.</div>
+  </div>
+</section>
+<section class="screen" id="letter">
+  <article class="letter-card">
+    <div class="eyebrow">A NOTE FROM THE HEART</div>
+    <h2>Hey, Adiba! <span style="color:#d77da8">♡</span></h2>
+    <div id="message"></div>
+    <div class="final-heart">♡</div>
+    <div class="footer-note">A LITTLE SOMETHING, JUST FOR YOU</div>
+  </article>
+</section>
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));}
+function particles(count=34){
+  for(let i=0;i<count;i++){
+    const p=document.createElement('i');p.className='particle';
+    p.style.left=Math.random()*100+'%';p.style.bottom=(-10+Math.random()*15)+'%';
+    p.style.animationDuration=(7+Math.random()*10)+'s';p.style.animationDelay=(-Math.random()*12)+'s';
+    p.style.transform=`scale(${.5+Math.random()})`;document.body.appendChild(p);
+  }
+}
+function petals(count=13){
+  for(let i=0;i<count;i++){
+    const p=document.createElement('i');p.className='petal';p.style.left=Math.random()*100+'%';
+    p.style.animationDuration=(12+Math.random()*12)+'s';p.style.animationDelay=(-Math.random()*22)+'s';
+    document.body.appendChild(p);
+  }
+}
+particles();petals();
+setTimeout(()=>show('ready'),3600);
+document.getElementById('openLetter').addEventListener('click',()=>{
+  const env=document.getElementById('envelope');env.classList.add('open');
+  document.getElementById('openLetter').disabled=true;
+  document.getElementById('openLetter').textContent='Opening your letter…';
+  setTimeout(()=>{show('letter');typeMessage();},1250);
+});
+const paragraphs=[
+" I know you always say that I don't need to do anything for you…",
+"But there's something I want you to know.",
+"I don't do these little things because I have to. I do them because I want to.",
+"I want to see you smile. I want you to feel appreciated. I want you to know that you're special. And I want to make even your ordinary days feel a little more beautiful.",
+"You don't have to give me anything in return. No expectations, no pressure, no obligations.",
+"I know you say, “do nothing”… but let me at least be someone who genuinely wishes the best for you, cares about your happiness, and loves seeing you smile.",
+"If this little website brings even the tiniest smile to your face, then every bit of effort was worth it.",
+" You deserve all the little beautiful things in life. Never forget that. ❤️"
+];
+function typeMessage(){
+ const target=document.getElementById('message');let pi=0,ci=0;let para=null;
+ function tick(){
+   if(pi>=paragraphs.length)return;
+   if(!para){para=document.createElement('p');target.appendChild(para);ci=0;}
+   para.textContent+=paragraphs[pi][ci]||'';ci++;
+   if(ci>=paragraphs[pi].length){pi++;para=null;setTimeout(tick,380);}
+   else setTimeout(tick,24);
+ }
+ tick();
+}
+</script>
+</body>
+</html>
